@@ -2,7 +2,7 @@ module.exports = {
   config: {
     name: "slap",
     aliases: ["thappor", "chor"],
-    version: "2.1",
+    version: "2.5",
     author: "RAFSUU",
     countDown: 5,
     role: 0,
@@ -11,13 +11,24 @@ module.exports = {
     guide: "{pn} @mention অথবা কারো মেসেজে রিপ্লাই দিয়ে লিখুন"
   },
 
-  onStart: async function ({ message, event, usersData }) {
+  onStart: async function ({ api, message, event, usersData, threadsData, args }) {
     try {
       const senderID = event.senderID;
-      let targetID = Object.keys(event.mentions)[0];
+      let targetID = Object.keys(event.mentions || {})[0];
 
+      // যদি রিপ্লাই দেওয়া হয়
       if (!targetID && event.messageReply) {
         targetID = event.messageReply.senderID;
+      }
+
+      // যদি মেনশন কাজ না করে, তবে @নাম থেকে গ্রুপের মেম্বার খুঁজে বের করা
+      if (!targetID && args.length > 0) {
+        const mentionName = args.join(" ").replace(/^@/, "").trim().toLowerCase();
+        const threadData = await threadsData.get(event.threadID);
+        if (threadData && threadData.members) {
+          const found = threadData.members.find(m => m.name && m.name.toLowerCase().includes(mentionName));
+          if (found) targetID = found.userID;
+        }
       }
 
       if (!targetID) {
@@ -28,8 +39,17 @@ module.exports = {
         return message.reply("পাগল নাকি! নিজের গালে নিজেই ঠাস করে থাপ্পড় মারলি কেন? 🥴👋");
       }
 
-      const senderName = await usersData.getName(senderID);
-      const targetName = await usersData.getName(targetID);
+      let senderName = await usersData.getName(senderID);
+      if (!senderName || senderName === "null") {
+        const info = await api.getUserInfo(senderID);
+        senderName = info[senderID]?.name || "কেউ একজন";
+      }
+
+      let targetName = await usersData.getName(targetID);
+      if (!targetName || targetName === "null") {
+        const info = await api.getUserInfo(targetID);
+        targetName = info[targetID]?.name || "বেচারা";
+      }
 
       const funnyReplies = [
         `ঠাস!! 👋💥 ${senderName} এমন জোরে ${targetName}-এর গালে থাপ্পড় মারল যে, ${targetName} এখন আকাশে তারা গুনছে! ✨😵`,
@@ -53,7 +73,7 @@ module.exports = {
       const randomText = funnyReplies[Math.floor(Math.random() * funnyReplies.length)];
 
       return message.reply({
-        body: `╔════════════════════╗\n   👋 𝐒𝐋𝐀𝐏 𝐀𝐓𝐓𝐀𝐂𝐊 💥\n╚════════════════════╝\n\n${randomText}\n\n🪶 RAFSUU ➝ 🌷🩶💋`,
+        body: `╔════════════════════╗\n   👋 𝐒𝐋𝐀𝐏 𝐀𝐓𝐓𝐀𝐂𝐊 💥\n╚════════════════════╝\n\n${randomText}`,
         mentions: [
           { tag: senderName, id: senderID },
           { tag: targetName, id: targetID }
