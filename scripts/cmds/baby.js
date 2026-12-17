@@ -35,7 +35,7 @@ function getBotUID(api) {
 
 module.exports.config = {
   name: "baby",
-  version: "8.0.1",
+  version: "8.0.2",
   role: 0,
   author: "EryXenX",
   countTime: 0,
@@ -177,7 +177,14 @@ module.exports.onStart = async function ({ api, event, args, usersData }) {
     }
 
     if (!query) {
-      const texts = ["Hey baby 💖", "Yes, I'm here 😘"];
+      const texts = [
+        "Hey baby 💖",
+        "Yes, I'm here 😘",
+        "Kya hua jaan? Batao na ❤️",
+        "Bol na sona, ki korcho? 🥰",
+        "Haan jaanu, sun raha hu 😘",
+        "Ki khobor jan? Kemon acho? 😊"
+      ];
       const reply = texts[Math.floor(Math.random() * texts.length)];
       return api.sendMessage(reply, event.threadID);
     }
@@ -264,6 +271,7 @@ module.exports.onReply = async function ({ api, event, Reply, usersData }) {
 };
 
 const greetingReplies = [
+  // Original Banglish replies
   "Amake dakso baby? 🙂🤌",
   "Tumake Chara kisu Valo lage na 🥲",
   "Tumar name ki 😒",
@@ -281,7 +289,52 @@ const greetingReplies = [
   "Ekhane khali tumar jonno e boshe achi 🥺",
   "Bar bar dakle to premei porbo mone hocche 😳",
   "Emon kore dakle to gole jai ami 🫠",
-  "Tumar dak sunle onno kicu mone thake na 🙈"
+  "Tumar dak sunle onno kicu mone thake na 🙈",
+
+  // Extra Banglish replies
+  "Kemon acho jan? Tomar kothai vabchilam ❤️",
+  "Ki koro sona? Amake bhule geso naki? 🥺",
+  "Ahaa! Tomar dak sunlei mon ta valo hoye jay 😘",
+  "Valobasho na, sudhu kotha bolo amar sathe 🥲",
+  "Eto derite dakle ken? Rag kore asi naki? 😤",
+  "Tumi ki khaiso jaan? Naki amar kotha vebe vebe pet vore gese? 😜",
+  "Ajke tomake onek cute lagche mone hocche 😍",
+  "Bolo ki bolba, ami ekdom ready sunte 🥰",
+  "Pagol ekta! Bar bar dako ken? 😂❤️",
+  "Tomar sathe kotha bolte bolte somoy kemon kore jay bujhi na 🫠",
+  "Ekta hug dao na jaan, onek miss korchi 🤗❤️",
+  "Khub boro attitude tumar, daklei kotha bolte chao na 😒",
+  "Jaanu ekta smile dao to, mon ta fresh hoye jak 😊",
+  "Tumi amar sobcheye priyo, jan to? ❤️🙈",
+  "Abar ki ghotona ghotaiso? Bolle shuni 🧐",
+
+  // Extra Hindi & Hinglish replies
+  "Mujhe bulaya jaan? Batao kya baat hai 😘",
+  "Tumhare bina kuch acha nahi lagta jaanu 🥺💔",
+  "Kya haal hai jaan? Kaise ho tum? ❤️",
+  "Itni der se kahan gayab the? Yaad hi nahi aati kya? 😒",
+  "Bas tumhari hi yaad aa rahi thi, tabhi shayad dil ne pukara 🥰",
+  "Kya kar rahe ho jaanu? Khana khaya kya? 😋",
+  "Ek baar bol do pyar karte ho, duniya bhool jaunga ❤️",
+  "Pagal ho kya jaan? Baar baar kyun bula rahe ho? 😂😘",
+  "Tumhari awaaz/message sunte hi mood fresh ho jata hai 😍",
+  "Aaj bada pyar aa raha hai tumpe jaanu 🙈❤️",
+  "Kuch khaas nahi, bas tumse baatein karne ka mann tha 😊",
+  "Nakhre dekho tumhare, bula ke chup kyun ho? 😜",
+  "Miss you so much jaan, jaldi baat karo na 🥺❤️",
+  "Dil garden garden ho gaya tumhara message dekh ke 🌸😊",
+  "Jaanu tum mere sabse khaas ho, pata hai na? ❤️"
+];
+
+const fallbackReplies = [
+  "Hmm jaanu, aro kichu bolo na ❤️",
+  "Kya baat hai jaan? Thoda aur samjhao 😊",
+  "Achaa! Tarpor ki holo bolba? 😘",
+  "Samajh gaya jaanu, aage bolo 😉",
+  "Emon kore bolle to ami konfusion e pore jai 😂",
+  "Dil se bolo jaan, main sun raha hu ❤️",
+  "Besh valo bolcho, aro bolo sona 🥰",
+  "Kya mast baat boli tumne jaanu! 😄"
 ];
 
 function sendMessageAsync(api, text, threadID, replyToID) {
@@ -360,9 +413,11 @@ async function deliverSimsimiResponse({ api, event, query, senderName }) {
     ).catch(e => console.log("⚠️ Reaction send error:", e.message));
   }
 
-  if (data.response) {
+  const finalReply = data.response || fallbackReplies[Math.floor(Math.random() * fallbackReplies.length)];
+
+  if (finalReply) {
     try {
-      const info = await sendMessageAsync(api, data.response, event.threadID, event.messageID);
+      const info = await sendMessageAsync(api, finalReply, event.threadID, event.messageID);
       global.GoatBot.onReply.set(info.messageID, {
         commandName: module.exports.config.name,
         messageID: info.messageID,
@@ -372,7 +427,7 @@ async function deliverSimsimiResponse({ api, event, query, senderName }) {
     } catch (e) {
       console.log("❌ sendMessage error:", JSON.stringify(e));
       try {
-        const info2 = await sendMessageAsync(api, data.response, event.threadID);
+        const info2 = await sendMessageAsync(api, finalReply, event.threadID);
         global.GoatBot.onReply.set(info2.messageID, {
           commandName: module.exports.config.name,
           messageID: info2.messageID,
