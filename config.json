@@ -12,7 +12,7 @@
   "antiInbox": false,
   "language": "en",
   "notesLanguage": "change language using ISO 639-1 code",
-  "nickNameBot": "ZYNX AI",
+  "nickNameBot": "⋆｡°✩ 𝐊𝐮𝐜𝐡𝐮𝐩𝐮𝐜𝐮 ✩°｡⋆",
   "prefix": "/",
   "enableTypingIndicator": true,
   "notesTypingIndicator": "true = show 'is typing...' for the humanizer delay before replying | false = reply instantly, no typing shown",
@@ -37,13 +37,13 @@
     "ignoreCommand": []
   },
   "adminBot": [
-    "61596690328595"
+    "61586604490797"
   ],
   "reactUnsend": {
     "enable": true,
     "onlyAdmin": true,
     "emojis": [
-      "😡",
+      "😠",
       "🤬"
     ],
     "notes": "If enable = true, bot will unsend any message reacted with these emojis. If onlyAdmin = true, only adminBot IDs can trigger it."
