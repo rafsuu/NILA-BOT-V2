@@ -1,4 +1,4 @@
-.cmd install ping.js const os = require("os");
+const os = require("os");
 const fs = require("fs-extra");
 const path = require("path");
 const moment = require("moment-timezone");
